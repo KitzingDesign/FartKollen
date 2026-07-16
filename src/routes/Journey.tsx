@@ -1,4 +1,6 @@
 import { usePlayerState } from '../hooks/usePlayerState'
+import { useSportDistance } from '../hooks/useSportDistance'
+import { useSportView } from '../hooks/useSportView'
 import WorldMap from '../components/WorldMap/WorldMap'
 import CountryProgress from '../components/CountryProgress/CountryProgress'
 import PageHeader from '../components/PageHeader/PageHeader'
@@ -6,6 +8,8 @@ import RunnerMascot from '../components/RunnerMascot/RunnerMascot'
 
 function Journey() {
   const { playerState, loading } = usePlayerState()
+  const { sportView } = useSportView()
+  const { totals, loading: distanceLoading } = useSportDistance()
 
   if (loading) return <p>Loading...</p>
 
@@ -14,8 +18,12 @@ function Journey() {
       <PageHeader breadcrumb="The Long Haul" title="Journey" />
       {playerState ? (
         <>
-          <WorldMap totalDistanceM={playerState.total_distance_m} />
-          <CountryProgress totalDistanceM={playerState.total_distance_m} />
+          {!distanceLoading && (
+            <>
+              <WorldMap totalDistanceM={totals[sportView]} />
+              <CountryProgress totalDistanceM={totals[sportView]} />
+            </>
+          )}
         </>
       ) : (
         <div className="empty-state">

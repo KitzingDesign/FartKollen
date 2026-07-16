@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Bike, Footprints } from 'lucide-react'
 import { supabase } from '../../lib/supabaseClient'
-
-type Sport = 'run' | 'ride'
+import { useSportView } from '../../hooks/useSportView'
+import type { Sport } from '../../lib/gamification/xp'
 
 type Activity = {
   id: string
@@ -14,8 +14,6 @@ type Activity = {
   sport: Sport
 }
 
-type Filter = 'all' | Sport
-
 function formatPace(secPerKm: number | null) {
   if (!secPerKm) return '—'
   const min = Math.floor(secPerKm / 60)
@@ -26,7 +24,7 @@ function formatPace(secPerKm: number | null) {
 function ActivityList({ refreshKey }: { refreshKey: number }) {
   const [activities, setActivities] = useState<Activity[]>([])
   const [loading, setLoading] = useState(true)
-  const [filter, setFilter] = useState<Filter>('all')
+  const { sportView } = useSportView()
 
   useEffect(() => {
     let cancelled = false
@@ -53,34 +51,10 @@ function ActivityList({ refreshKey }: { refreshKey: number }) {
   if (loading) return <p>Loading activities...</p>
   if (activities.length === 0) return <p>No activities synced yet. Hit "Sync now" to pull in your recent runs.</p>
 
-  const visible = filter === 'all' ? activities : activities.filter((a) => a.sport === filter)
+  const visible = activities.filter((a) => a.sport === sportView)
 
   return (
     <div>
-      <div className="activity-list-filter">
-        <button
-          type="button"
-          className={`activity-list-filter__btn${filter === 'all' ? ' is-active' : ''}`}
-          onClick={() => setFilter('all')}
-        >
-          All
-        </button>
-        <button
-          type="button"
-          className={`activity-list-filter__btn${filter === 'run' ? ' is-active' : ''}`}
-          onClick={() => setFilter('run')}
-        >
-          Runs
-        </button>
-        <button
-          type="button"
-          className={`activity-list-filter__btn${filter === 'ride' ? ' is-active' : ''}`}
-          onClick={() => setFilter('ride')}
-        >
-          Rides
-        </button>
-      </div>
-
       {visible.length === 0 ? (
         <p>No activities in this filter yet.</p>
       ) : (

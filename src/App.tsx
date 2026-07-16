@@ -10,6 +10,7 @@ import ConnectStravaBanner from './components/ConnectStravaBanner/ConnectStravaB
 import RunnerMascot from './components/RunnerMascot/RunnerMascot'
 import { useAuth } from './hooks/useAuth'
 import { SyncProvider } from './hooks/useSync'
+import { SportViewProvider } from './hooks/useSportView'
 
 function App() {
   const { session, loading } = useAuth()
@@ -31,22 +32,24 @@ function App() {
   }
 
   return (
-    <SyncProvider>
-      <div className="app-shell">
-        <Sidebar />
-        <main className="app-main">
-          <ConnectStravaBanner />
-          <Routes>
-            <Route path="/" element={<Dashboard />} />
-            <Route path="/achievements" element={<Achievements />} />
-            <Route path="/journey" element={<Journey />} />
-            <Route path="/leaderboard" element={<Leaderboard />} />
-            <Route path="/connect-strava" element={<ConnectStrava />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </main>
-      </div>
-    </SyncProvider>
+    <SportViewProvider>
+      <SyncProvider>
+        <div className="app-shell">
+          <Sidebar />
+          <main className="app-main">
+            <ConnectStravaBanner />
+            <Routes>
+              <Route path="/" element={<Dashboard />} />
+              <Route path="/achievements" element={<Achievements />} />
+              <Route path="/journey" element={<Journey />} />
+              <Route path="/leaderboard" element={<Leaderboard />} />
+              <Route path="/connect-strava" element={<ConnectStrava />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </main>
+        </div>
+      </SyncProvider>
+    </SportViewProvider>
   )
 }
 
