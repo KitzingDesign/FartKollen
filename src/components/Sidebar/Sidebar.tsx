@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { NavLink } from 'react-router-dom'
-import { Crown, LayoutDashboard, Map, PanelLeftClose, PanelLeftOpen, Trophy } from 'lucide-react'
+import { Bike, Crown, Footprints, LayoutDashboard, Map, PanelLeftClose, PanelLeftOpen, Trophy } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import { usePlayerState } from '../../hooks/usePlayerState'
+import { useSportView } from '../../hooks/useSportView'
 import { cumulativeXpForLevel } from '../../lib/gamification/xp'
 import ThemeToggle from '../ThemeToggle/ThemeToggle'
 import SettingsMenu from '../SettingsMenu/SettingsMenu'
@@ -18,6 +19,7 @@ function navLinkClassName({ isActive }: { isActive: boolean }) {
 function Sidebar() {
   const { session } = useAuth()
   const { playerState } = usePlayerState()
+  const { sportView, setSportView } = useSportView()
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(STORAGE_KEY) === 'true')
 
   function toggleCollapsed() {
@@ -55,6 +57,29 @@ function Sidebar() {
           {playerState?.display_name && <div className="sidebar__profile-text">{playerState.display_name}</div>}
         </div>
       )}
+
+      <div className="sidebar__sport-toggle" role="group" aria-label="Sport view">
+        <button
+          type="button"
+          className={`sidebar__sport-btn${sportView === 'run' ? ' is-active' : ''}`}
+          onClick={() => setSportView('run')}
+          aria-pressed={sportView === 'run'}
+          aria-label="Run view"
+        >
+          <Footprints size={16} />
+          <span>Run</span>
+        </button>
+        <button
+          type="button"
+          className={`sidebar__sport-btn${sportView === 'ride' ? ' is-active' : ''}`}
+          onClick={() => setSportView('ride')}
+          aria-pressed={sportView === 'ride'}
+          aria-label="Bike view"
+        >
+          <Bike size={16} />
+          <span>Bike</span>
+        </button>
+      </div>
 
       <nav className="sidebar-nav">
         <NavLink to="/" end className={navLinkClassName}>

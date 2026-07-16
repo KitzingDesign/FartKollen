@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Bike, Footprints } from 'lucide-react'
 import { supabase } from '../../lib/supabaseClient'
-import SportToggle from '../SportToggle/SportToggle'
-import type { Sport, SportFilter } from '../../lib/gamification/xp'
+import { useSportView } from '../../hooks/useSportView'
+import type { Sport } from '../../lib/gamification/xp'
 
 type Activity = {
   id: string
@@ -24,7 +24,7 @@ function formatPace(secPerKm: number | null) {
 function ActivityList({ refreshKey }: { refreshKey: number }) {
   const [activities, setActivities] = useState<Activity[]>([])
   const [loading, setLoading] = useState(true)
-  const [filter, setFilter] = useState<SportFilter>('all')
+  const { sportView } = useSportView()
 
   useEffect(() => {
     let cancelled = false
@@ -51,12 +51,10 @@ function ActivityList({ refreshKey }: { refreshKey: number }) {
   if (loading) return <p>Loading activities...</p>
   if (activities.length === 0) return <p>No activities synced yet. Hit "Sync now" to pull in your recent runs.</p>
 
-  const visible = filter === 'all' ? activities : activities.filter((a) => a.sport === filter)
+  const visible = activities.filter((a) => a.sport === sportView)
 
   return (
     <div>
-      <SportToggle value={filter} onChange={setFilter} />
-
       {visible.length === 0 ? (
         <p>No activities in this filter yet.</p>
       ) : (

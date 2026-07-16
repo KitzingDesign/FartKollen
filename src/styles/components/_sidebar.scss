@@ -37,7 +37,8 @@ $sidebar-collapsed-width: 76px;
 
     .sidebar__brand-text,
     .sidebar__profile-text,
-    .sidebar-nav__link span {
+    .sidebar-nav__link span,
+    .sidebar__sport-btn span {
       display: none;
     }
 
@@ -49,6 +50,16 @@ $sidebar-collapsed-width: 76px;
       justify-content: center;
       padding-left: v.$space-8;
       padding-right: v.$space-8;
+    }
+
+    .sidebar__sport-toggle {
+      width: 100%;
+    }
+
+    .sidebar__sport-btn {
+      flex: 1;
+      padding-left: v.$space-4;
+      padding-right: v.$space-4;
     }
 
     .sidebar__footer {
@@ -114,6 +125,38 @@ $sidebar-collapsed-width: 76px;
     display: flex;
     align-items: center;
     gap: v.$space-8;
+  }
+}
+
+.sidebar__sport-toggle {
+  display: flex;
+  width: 100%;
+  padding: v.$space-4;
+  border-radius: v.$radius-pill;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.sidebar__sport-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: v.$space-4;
+  flex: 1;
+  padding: v.$space-4 v.$space-16;
+  border: none;
+  border-radius: v.$radius-pill;
+  background: transparent;
+  color: var(--text-2);
+  font-weight: 700;
+  font-size: v.$font-size-xs;
+  cursor: pointer;
+  transition: background v.$duration-standard v.$ease-standard, color v.$duration-standard v.$ease-standard;
+
+  &.is-active {
+    background: var(--primary-fill);
+    color: var(--primary-on-fill);
+    box-shadow: var(--glow);
   }
 }
 
