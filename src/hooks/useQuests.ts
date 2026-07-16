@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { startOfISOWeek } from 'date-fns'
 import { useAuth } from './useAuth'
 import { supabase } from '../lib/supabaseClient'
-import { effortDistanceM, type Sport } from '../lib/gamification/xp'
+import { effortDistanceM, type Sport, type SportFilter } from '../lib/gamification/xp'
 import type {
   FinisherCriteria,
   SpeedsterCriteria,
@@ -21,6 +21,7 @@ type QuestDefRow = {
   description: string | null
   xp_reward: number
   criteria: unknown
+  sport: Sport | null
 }
 
 export type QuestTier = {
@@ -54,7 +55,7 @@ function formatDuration(totalSeconds: number): string {
   return `${minutes}:${seconds.toString().padStart(2, '0')}`
 }
 
-export function useQuests(refreshKey?: number) {
+export function useQuests(refreshKey?: number, sportFilter: SportFilter = 'all') {
   const { session } = useAuth()
   const [ladders, setLadders] = useState<QuestLadder[]>([])
   const [loading, setLoading] = useState(true)
@@ -74,17 +75,16 @@ export function useQuests(refreshKey?: number) {
       const weekStart = startOfISOWeek(new Date())
       const weekStartStr = weekStart.toISOString().slice(0, 10)
 
-      const [{ data: defs }, { data: completions }, { data: weekActivities }, { data: allActivities }, { data: playerState }] =
+      const [{ data: defs }, { data: completions }, { data: weekActivities }, { data: allActivities }] =
         await Promise.all([
           supabase
             .from('quest_definitions')
-            .select('id, code, category, sub_category, tier_order, title, description, xp_reward, criteria')
+            .select('id, code, category, sub_category, tier_order, title, description, xp_reward, criteria, sport')
             .eq('active', true)
             .order('tier_order', { ascending: true }),
           supabase.from('user_quests').select('quest_id, period_start, completed_at'),
           supabase.from('activities').select('distance_m, sport').gte('start_date', weekStart.toISOString()),
           supabase.from('activities').select('distance_m, moving_time_s, sport'),
-          supabase.from('player_state').select('total_distance_m').maybeSingle(),
         ])
 
       if (cancelled) return
@@ -93,18 +93,25 @@ export function useQuests(refreshKey?: number) {
       const completedMap = new Map(
         (completions ?? []).map((c) => [`${c.quest_id}:${c.period_start}`, c.completed_at as string]),
       )
-      const activities = allActivities ?? []
 
-      const runsThisWeek = (weekActivities ?? []).length
+      const matchesFilter = (sport: string) => sportFilter === 'all' || sport === sportFilter
+      const activities = (allActivities ?? []).filter((a) => matchesFilter(a.sport))
+      const weekActivitiesFiltered = (weekActivities ?? []).filter((a) => matchesFilter(a.sport))
+
+      const runsThisWeek = weekActivitiesFiltered.length
       const distanceKmThisWeek =
-        (weekActivities ?? []).reduce((sum, a) => sum + effortDistanceM(a.distance_m, a.sport as Sport), 0) / 1000
-      const totalDistanceKm = (playerState?.total_distance_m ?? 0) / 1000
-      // Finisher/Speedster are running-race criteria, so only runs count here.
+        weekActivitiesFiltered.reduce((sum, a) => sum + effortDistanceM(a.distance_m, a.sport as Sport), 0) / 1000
+      const totalDistanceKm = activities.reduce((sum, a) => sum + effortDistanceM(a.distance_m, a.sport as Sport), 0) / 1000
+      // Finisher/Speedster ladders are tagged per-sport (running race
+      // distances/times vs. bike-appropriate ones), so each pulls from its
+      // own activity pool rather than a single shared one.
       const runActivities = activities.filter((a) => a.sport === 'run')
+      const rideActivities = activities.filter((a) => a.sport === 'ride')
       const longestRunKm = Math.max(0, ...runActivities.map((a) => a.distance_m / 1000))
+      const longestRideKm = Math.max(0, ...rideActivities.map((a) => a.distance_m / 1000))
 
-      function bestTimeForBand(targetKm: number, bandMaxKm: number): number | null {
-        const qualifying = runActivities.filter((a) => {
+      function bestTimeForBand(pool: typeof activities, targetKm: number, bandMaxKm: number): number | null {
+        const qualifying = pool.filter((a) => {
           const km = a.distance_m / 1000
           return km >= targetKm && km <= bandMaxKm
         })
@@ -112,8 +119,12 @@ export function useQuests(refreshKey?: number) {
         return Math.min(...qualifying.map((a) => a.moving_time_s))
       }
 
+      // Ladders with a sport tag only appear when that sport is in view —
+      // sport-agnostic categories (Weekly Consistency, Distance Club) always show.
+      const visibleDefs = questDefs.filter((d) => !d.sport || sportFilter === 'all' || d.sport === sportFilter)
+
       const groups = new Map<string, QuestDefRow[]>()
-      for (const quest of questDefs) {
+      for (const quest of visibleDefs) {
         const key = `${quest.category}::${quest.sub_category}`
         if (!groups.has(key)) groups.set(key, [])
         groups.get(key)!.push(quest)
@@ -172,16 +183,20 @@ export function useQuests(refreshKey?: number) {
             progressLabel = `${totalDistanceKm.toFixed(1)} / ${criteria.minDistanceKm} km lifetime`
           } else if (nextDef.category === 'finisher') {
             const criteria = nextDef.criteria as FinisherCriteria
-            progress = criteria.minDistanceKm > 0 ? longestRunKm / criteria.minDistanceKm : 0
-            progressLabel = `Longest run: ${longestRunKm.toFixed(1)} / ${criteria.minDistanceKm} km`
+            const isRide = nextDef.sport === 'ride'
+            const longestKm = isRide ? longestRideKm : longestRunKm
+            progress = criteria.minDistanceKm > 0 ? longestKm / criteria.minDistanceKm : 0
+            progressLabel = `Longest ${isRide ? 'ride' : 'run'}: ${longestKm.toFixed(1)} / ${criteria.minDistanceKm} km`
           } else if (nextDef.category === 'speedster') {
             const criteria = nextDef.criteria as SpeedsterCriteria
-            const best = bestTimeForBand(criteria.targetDistanceKm, criteria.bandMaxDistanceKm)
+            const isRide = nextDef.sport === 'ride'
+            const pool = isRide ? rideActivities : runActivities
+            const best = bestTimeForBand(pool, criteria.targetDistanceKm, criteria.bandMaxDistanceKm)
             progress = best ? criteria.maxTimeS / best : 0
             const targetLabel = formatDuration(criteria.maxTimeS)
             progressLabel = best
               ? `Best: ${formatDuration(best)} — need under ${targetLabel}`
-              : `No qualifying run yet — need under ${targetLabel}`
+              : `No qualifying ${isRide ? 'ride' : 'run'} yet — need under ${targetLabel}`
           }
 
           nextTier = {
@@ -207,7 +222,7 @@ export function useQuests(refreshKey?: number) {
     return () => {
       cancelled = true
     }
-  }, [session, refreshKey])
+  }, [session, refreshKey, sportFilter])
 
   return { ladders, loading }
 }

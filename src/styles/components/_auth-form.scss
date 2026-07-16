@@ -3,13 +3,22 @@
 
 .auth-form {
   @include m.card;
-  max-width: 380px;
+  width: min(100%, 440px);
+  max-width: 440px;
+  box-sizing: border-box;
+  padding: v.$space-32;
+  display: flex;
+  flex-direction: column;
+  gap: v.$space-24;
+
+  @media (max-width: 520px) {
+    padding: v.$space-16;
+  }
 
   &__brand {
     display: flex;
     align-items: center;
     gap: v.$space-8;
-    margin-bottom: v.$space-24;
   }
 
   &__brand-name {
@@ -23,6 +32,73 @@
     color: var(--text-2);
   }
 
+  &__top {
+    display: grid;
+    gap: v.$space-8;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 2rem;
+    line-height: 1.1;
+  }
+
+  &__subtitle,
+  &__message {
+    margin: 0;
+    color: var(--text-2);
+    font-size: v.$font-size-sm;
+    line-height: 1.5;
+  }
+
+  &__oauth {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: v.$space-8;
+    border: 1px solid var(--border);
+    border-radius: v.$radius-sm;
+    background: var(--surface);
+    color: var(--text-1);
+    font-weight: 600;
+    font-family: v.$font-body;
+    padding: v.$space-12 v.$space-16;
+    min-height: 48px;
+    cursor: pointer;
+    transition: filter v.$duration-standard v.$ease-standard, transform v.$duration-micro v.$ease-standard;
+  }
+
+  &__oauth:hover {
+    filter: brightness(0.96);
+    transform: translateY(-1px);
+  }
+
+  &__oauth:disabled {
+    opacity: 0.6;
+    cursor: default;
+    transform: none;
+  }
+
+  &__divider {
+    display: flex;
+    align-items: center;
+    gap: v.$space-8;
+    margin: v.$space-16 0;
+    color: var(--text-2);
+    font-size: v.$font-size-xs;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+
+    &::before,
+    &::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+  }
+
   form {
     display: flex;
     flex-direction: column;
@@ -32,17 +108,49 @@
   &__field {
     display: flex;
     flex-direction: column;
-    gap: v.$space-4;
+    gap: v.$space-8;
     font-size: v.$font-size-sm;
     color: var(--text-2);
+  }
 
-    input {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: v.$radius-sm;
-      padding: v.$space-8;
-      color: var(--text-1);
-    }
+  input {
+    width: 100%;
+    box-sizing: border-box;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: v.$radius-sm;
+    padding: v.$space-12;
+    color: var(--text-1);
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  &__password-field {
+    position: relative;
+    display: flex;
+  }
+
+  &__password-field input {
+    padding-right: calc(44px + v.$space-12);
+  }
+
+  &__password-toggle {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    background: none;
+    border: none;
+    color: var(--text-2);
+    cursor: pointer;
+  }
+
+  &__password-toggle:hover {
+    color: var(--text-1);
   }
 
   &__error {
@@ -57,7 +165,13 @@
     color: var(--primary);
     cursor: pointer;
     margin-top: v.$space-16;
-    padding: 0;
+    padding: v.$space-8 0;
     font-size: v.$font-size-sm;
+    text-align: left;
+  }
+
+  .btn {
+    width: 100%;
+    min-height: 44px;
   }
 }

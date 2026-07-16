@@ -25,33 +25,6 @@
   }
 }
 
-.activity-list-filter {
-  display: inline-flex;
-  padding: v.$space-4;
-  margin-top: v.$space-16;
-  border-radius: v.$radius-pill;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-
-  &__btn {
-    padding: v.$space-4 v.$space-16;
-    border: none;
-    border-radius: v.$radius-pill;
-    background: transparent;
-    color: var(--text-2);
-    font-weight: 700;
-    font-size: v.$font-size-xs;
-    cursor: pointer;
-    transition: background v.$duration-standard v.$ease-standard, color v.$duration-standard v.$ease-standard;
-
-    &.is-active {
-      background: var(--primary-fill);
-      color: var(--primary-on-fill);
-      box-shadow: var(--glow);
-    }
-  }
-}
-
 .activity-list {
   display: flex;
   flex-direction: column;

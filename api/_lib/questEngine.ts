@@ -22,6 +22,7 @@ type QuestDefinition = {
   sub_category: string
   criteria: unknown
   xp_reward: number
+  sport: Sport | null
 }
 
 type ProcessedActivity = {
@@ -45,7 +46,7 @@ export async function evaluateQuests(
 ): Promise<{ xpGained: number }> {
   const { data: questDefs } = await supabaseAdmin
     .from('quest_definitions')
-    .select('id, code, category, sub_category, criteria, xp_reward')
+    .select('id, code, category, sub_category, criteria, xp_reward, sport')
     .eq('active', true)
 
   const defs = (questDefs ?? []) as QuestDefinition[]
@@ -76,25 +77,25 @@ export async function evaluateQuests(
   }
 
   // Finisher + Speedster: check every newly-processed activity against
-  // every not-yet-earned tier in its ladder, awarding every tier the run
-  // satisfies (not just the first).
+  // every not-yet-earned tier in its ladder, awarding every tier the
+  // activity satisfies (not just the first). Each tier is tagged with the
+  // sport it applies to (running race distances/times vs. bike-appropriate
+  // ones) — an activity only ever matches ladders tagged for its own sport.
   const finisherDefs = defs.filter((d) => d.category === 'finisher')
   const speedsterDefs = defs.filter((d) => d.category === 'speedster')
 
   for (const activity of processedActivities) {
-    // Finisher/Speedster tiers are literal running race distances and times —
-    // applying them to bike rides would trivialize them, so only runs qualify.
-    if (activity.sport !== 'run') continue
-
     const distanceKm = activity.distance_m / 1000
 
     for (const quest of finisherDefs) {
+      if (quest.sport !== activity.sport) continue
       if (evaluateFinisher(quest.criteria as FinisherCriteria, distanceKm)) {
         award(quest, SENTINEL_PERIOD, activity.id)
       }
     }
 
     for (const quest of speedsterDefs) {
+      if (quest.sport !== activity.sport) continue
       if (evaluateSpeedster(quest.criteria as SpeedsterCriteria, distanceKm, activity.moving_time_s)) {
         award(quest, SENTINEL_PERIOD, activity.id)
       }
