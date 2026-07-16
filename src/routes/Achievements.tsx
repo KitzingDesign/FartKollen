@@ -1,6 +1,9 @@
+import { useState } from 'react'
 import { useQuests } from '../hooks/useQuests'
 import AchievementCard from '../components/AchievementCard/AchievementCard'
 import PageHeader from '../components/PageHeader/PageHeader'
+import SportToggle from '../components/SportToggle/SportToggle'
+import type { SportFilter } from '../lib/gamification/xp'
 
 const CATEGORY_LABELS: Record<string, string> = {
   weekly_consistency: 'Weekly Consistency',
@@ -10,16 +13,17 @@ const CATEGORY_LABELS: Record<string, string> = {
 }
 
 function Achievements() {
-  const { ladders, loading } = useQuests()
-
-  if (loading) return <p>Loading achievements...</p>
+  const [filter, setFilter] = useState<SportFilter>('all')
+  const { ladders, loading } = useQuests(undefined, filter)
 
   const categories = Array.from(new Set(ladders.map((l) => l.category)))
 
   return (
     <div>
       <PageHeader breadcrumb="Bragging Rights" title="Achievements" />
-      {categories.map((category) => (
+      <SportToggle value={filter} onChange={setFilter} />
+      {loading && <p>Loading achievements...</p>}
+      {!loading && categories.map((category) => (
         <section key={category} className="achievement-category">
           <h2 className="achievement-category__title">{CATEGORY_LABELS[category] ?? category}</h2>
           <div className="achievement-category__list">

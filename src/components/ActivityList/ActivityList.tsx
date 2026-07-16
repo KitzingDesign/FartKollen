@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Bike, Footprints } from 'lucide-react'
 import { supabase } from '../../lib/supabaseClient'
-
-type Sport = 'run' | 'ride'
+import SportToggle from '../SportToggle/SportToggle'
+import type { Sport, SportFilter } from '../../lib/gamification/xp'
 
 type Activity = {
   id: string
@@ -14,8 +14,6 @@ type Activity = {
   sport: Sport
 }
 
-type Filter = 'all' | Sport
-
 function formatPace(secPerKm: number | null) {
   if (!secPerKm) return '—'
   const min = Math.floor(secPerKm / 60)
@@ -26,7 +24,7 @@ function formatPace(secPerKm: number | null) {
 function ActivityList({ refreshKey }: { refreshKey: number }) {
   const [activities, setActivities] = useState<Activity[]>([])
   const [loading, setLoading] = useState(true)
-  const [filter, setFilter] = useState<Filter>('all')
+  const [filter, setFilter] = useState<SportFilter>('all')
 
   useEffect(() => {
     let cancelled = false
@@ -57,29 +55,7 @@ function ActivityList({ refreshKey }: { refreshKey: number }) {
 
   return (
     <div>
-      <div className="activity-list-filter">
-        <button
-          type="button"
-          className={`activity-list-filter__btn${filter === 'all' ? ' is-active' : ''}`}
-          onClick={() => setFilter('all')}
-        >
-          All
-        </button>
-        <button
-          type="button"
-          className={`activity-list-filter__btn${filter === 'run' ? ' is-active' : ''}`}
-          onClick={() => setFilter('run')}
-        >
-          Runs
-        </button>
-        <button
-          type="button"
-          className={`activity-list-filter__btn${filter === 'ride' ? ' is-active' : ''}`}
-          onClick={() => setFilter('ride')}
-        >
-          Rides
-        </button>
-      </div>
+      <SportToggle value={filter} onChange={setFilter} />
 
       {visible.length === 0 ? (
         <p>No activities in this filter yet.</p>
