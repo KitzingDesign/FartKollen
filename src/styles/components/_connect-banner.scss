@@ -1,0 +1,16 @@
+@use "../abstracts/variables" as v;
+
+.connect-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: v.$space-16;
+  background: color-mix(in srgb, var(--primary-fill) 15%, var(--surface));
+  border: 1px solid var(--primary);
+  border-radius: v.$radius-md;
+  padding: v.$space-8 v.$space-16;
+  margin-bottom: v.$space-24;
+  color: var(--text-2);
+  font-size: v.$font-size-sm;
+}

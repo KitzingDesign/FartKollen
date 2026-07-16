@@ -1,0 +1,173 @@
+@use "../abstracts/variables" as v;
+@use "../abstracts/mixins" as m;
+
+@keyframes achievement-pop-in {
+  0% {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.achievement-category {
+  margin-top: v.$space-32;
+
+  &:first-of-type {
+    margin-top: v.$space-24;
+  }
+
+  &__title {
+    font-family: v.$font-display;
+    font-size: v.$font-size-lg;
+    margin-bottom: v.$space-16;
+  }
+
+  &__list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    align-items: start;
+    gap: v.$space-16;
+
+    @media (max-width: v.$breakpoint-md) {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+.achievement-card {
+  @include m.card;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: v.$space-16;
+  }
+
+  &__title {
+    font-size: v.$font-size-xs;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-2);
+    margin: 0;
+  }
+
+  &__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: v.$space-4;
+    background: none;
+    border: none;
+    color: var(--primary);
+    font-weight: 700;
+    font-size: v.$font-size-sm;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: v.$space-16;
+  }
+
+  &__row + &__row {
+    margin-top: v.$space-8;
+  }
+
+  &__row--next {
+    background: color-mix(in srgb, var(--primary-fill) 10%, transparent);
+    border-radius: v.$radius-md;
+    padding: v.$space-8 v.$space-16;
+  }
+
+  &__row--locked {
+    opacity: 0.6;
+  }
+
+  &__badge {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: v.$radius-pill;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text-2);
+  }
+
+  &__badge--earned {
+    background: color-mix(in srgb, var(--secondary) 18%, transparent);
+    border-color: var(--secondary);
+    color: var(--secondary);
+    animation: achievement-pop-in v.$duration-max v.$ease-bounce;
+  }
+
+  &__row-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__label {
+    font-size: v.$font-size-xs;
+    color: var(--text-2);
+  }
+
+  &__value {
+    font-weight: 700;
+    color: var(--text-1);
+  }
+
+  &__requirement {
+    font-size: v.$font-size-xs;
+    color: var(--text-2);
+    margin-top: 2px;
+  }
+
+  &__date {
+    flex-shrink: 0;
+    font-size: v.$font-size-xs;
+    color: var(--text-2);
+    text-align: right;
+  }
+
+  &__track {
+    height: 8px;
+    border-radius: v.$radius-pill;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    margin-top: v.$space-4;
+  }
+
+  &__fill {
+    height: 100%;
+    border-radius: v.$radius-pill;
+    background: var(--primary-fill);
+    box-shadow: var(--glow);
+    transition: width v.$duration-max v.$ease-standard;
+  }
+
+  &__sublabel {
+    margin-top: v.$space-4;
+    font-size: v.$font-size-xs;
+    color: var(--text-2);
+  }
+
+  &__empty {
+    margin: 0;
+    color: var(--text-2);
+    font-size: v.$font-size-sm;
+  }
+
+  &__full-list {
+    display: flex;
+    flex-direction: column;
+    gap: v.$space-8;
+  }
+}

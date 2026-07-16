@@ -1,0 +1,120 @@
+@use "../abstracts/variables" as v;
+@use "../abstracts/mixins" as m;
+
+.next-goal-card {
+  @include m.card;
+  margin-top: v.$space-24;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: v.$space-8;
+    margin-bottom: v.$space-16;
+  }
+
+  &__eyebrow {
+    margin: 0;
+    font-size: v.$font-size-xs;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-2);
+  }
+
+  &__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: v.$space-4;
+    background: none;
+    border: none;
+    color: var(--primary);
+    font-weight: 700;
+    font-size: v.$font-size-sm;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  &__highlight {
+    background: color-mix(in srgb, var(--primary-fill) 10%, transparent);
+    border-radius: v.$radius-md;
+    padding: v.$space-16;
+  }
+
+  &__title {
+    font-size: v.$font-size-lg;
+    font-weight: 700;
+    color: var(--text-1);
+  }
+
+  &__description {
+    margin: v.$space-4 0 v.$space-12;
+    font-size: v.$font-size-sm;
+    color: var(--text-2);
+  }
+
+  &__track {
+    height: 12px;
+    border-radius: v.$radius-pill;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  &__track--compact {
+    height: 8px;
+  }
+
+  &__fill {
+    height: 100%;
+    border-radius: v.$radius-pill;
+    background: var(--primary-fill);
+    box-shadow: var(--glow);
+    transition: width v.$duration-max v.$ease-standard;
+  }
+
+  &__meta {
+    display: flex;
+    justify-content: space-between;
+    margin-top: v.$space-8;
+    font-size: v.$font-size-xs;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  &__list {
+    margin-top: v.$space-16;
+    display: flex;
+    flex-direction: column;
+    gap: v.$space-12;
+  }
+
+  &__list-item {
+    display: flex;
+    align-items: center;
+    gap: v.$space-12;
+
+    .next-goal-card__track {
+      flex: 1;
+    }
+  }
+
+  &__list-title {
+    width: 140px;
+    flex-shrink: 0;
+    font-size: v.$font-size-sm;
+    font-weight: 600;
+    color: var(--text-1);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__list-pct {
+    width: 40px;
+    flex-shrink: 0;
+    text-align: right;
+    font-size: v.$font-size-xs;
+    font-weight: 700;
+    color: var(--text-2);
+  }
+}

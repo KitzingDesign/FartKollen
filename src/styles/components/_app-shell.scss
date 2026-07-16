@@ -1,0 +1,46 @@
+@use "../abstracts/variables" as v;
+
+.app-shell {
+  height: 100vh;
+  display: flex;
+  overflow: hidden;
+
+  @media (max-width: v.$breakpoint-md) {
+    height: auto;
+    overflow: visible;
+    flex-direction: column;
+  }
+}
+
+.app-main {
+  flex: 1;
+  height: 100%;
+  overflow-y: auto;
+  padding: v.$space-32 v.$space-24;
+
+  @media (max-width: v.$breakpoint-md) {
+    height: auto;
+    overflow-y: visible;
+  }
+}
+
+.app-main > * {
+  max-width: 960px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.auth-shell {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: v.$space-24;
+}
+
+.app-loading {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

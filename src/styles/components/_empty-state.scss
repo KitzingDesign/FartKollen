@@ -1,0 +1,12 @@
+@use "../abstracts/variables" as v;
+
+.empty-state {
+  display: flex;
+  align-items: center;
+  gap: v.$space-16;
+  margin: v.$space-24 0;
+
+  p {
+    margin: 0;
+  }
+}

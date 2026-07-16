@@ -1,0 +1,63 @@
+@use "../abstracts/variables" as v;
+@use "../abstracts/mixins" as m;
+
+.auth-form {
+  @include m.card;
+  max-width: 380px;
+
+  &__brand {
+    display: flex;
+    align-items: center;
+    gap: v.$space-8;
+    margin-bottom: v.$space-24;
+  }
+
+  &__brand-name {
+    font-family: v.$font-display;
+    font-weight: 700;
+    color: var(--text-1);
+  }
+
+  &__brand-tagline {
+    font-size: v.$font-size-xs;
+    color: var(--text-2);
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: v.$space-16;
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: v.$space-4;
+    font-size: v.$font-size-sm;
+    color: var(--text-2);
+
+    input {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: v.$radius-sm;
+      padding: v.$space-8;
+      color: var(--text-1);
+    }
+  }
+
+  &__error {
+    color: var(--danger);
+    margin: 0;
+    font-size: v.$font-size-sm;
+  }
+
+  &__toggle {
+    background: none;
+    border: none;
+    color: var(--primary);
+    cursor: pointer;
+    margin-top: v.$space-16;
+    padding: 0;
+    font-size: v.$font-size-sm;
+  }
+}

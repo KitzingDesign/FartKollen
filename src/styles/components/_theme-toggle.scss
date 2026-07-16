@@ -1,0 +1,25 @@
+@use "../abstracts/variables" as v;
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: v.$radius-pill;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-2);
+  cursor: pointer;
+  transition: border-color v.$duration-standard v.$ease-standard, color v.$duration-standard v.$ease-standard,
+    transform v.$duration-micro v.$ease-standard;
+
+  &:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
+}

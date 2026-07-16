@@ -1,0 +1,80 @@
+@use "../abstracts/variables" as v;
+@use "../abstracts/mixins" as m;
+
+.app-overview-card {
+  @include m.card;
+
+  &__title {
+    margin: 0 0 v.$space-16;
+    font-size: v.$font-size-xs;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-2);
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: v.$space-16;
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: v.$space-12;
+  }
+
+  &__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    border-radius: v.$radius-pill;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--primary);
+  }
+
+  &__row-main {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__row-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: v.$space-4;
+  }
+
+  &__row-label {
+    font-size: v.$font-size-sm;
+    font-weight: 600;
+    color: var(--text-1);
+  }
+
+  &__row-count {
+    font-size: v.$font-size-xs;
+    font-weight: 700;
+    color: var(--text-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__track {
+    height: 8px;
+    border-radius: v.$radius-pill;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  &__fill {
+    height: 100%;
+    border-radius: v.$radius-pill;
+    background: var(--primary-fill);
+    box-shadow: var(--glow);
+    transition: width v.$duration-max v.$ease-standard;
+  }
+}

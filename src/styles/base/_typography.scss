@@ -1,0 +1,24 @@
+@use "../abstracts/variables" as v;
+
+body {
+  font-family: v.$font-body;
+  font-size: v.$font-size-base;
+  background: var(--bg);
+  color: var(--text-2);
+  line-height: 1.5;
+  transition: background v.$duration-standard v.$ease-standard, color v.$duration-standard v.$ease-standard;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0 0 v.$space-16;
+  font-family: v.$font-display;
+  font-weight: 700;
+  color: var(--text-1);
+}
+
+p {
+  margin: 0 0 v.$space-16;
+  color: var(--text-2);
+}

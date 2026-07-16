@@ -1,0 +1,146 @@
+@use "../abstracts/variables" as v;
+
+$sidebar-width: 260px;
+$sidebar-collapsed-width: 76px;
+
+.sidebar {
+  width: $sidebar-width;
+  flex-shrink: 0;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: v.$space-24;
+  padding: v.$space-24;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  transition: width v.$duration-standard v.$ease-standard;
+  position: relative;
+
+  @media (max-width: v.$breakpoint-md) {
+    width: 100%;
+    height: auto;
+    overflow-y: visible;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  // Collapsed: available content width is 76px minus this padding, so the
+  // padding here — and every collapsed-only override below — has to leave
+  // enough room for an ~18-20px icon or it gets squeezed/clipped.
+  &--collapsed {
+    width: $sidebar-collapsed-width;
+    padding-left: v.$space-8;
+    padding-right: v.$space-8;
+    align-items: center;
+
+    .sidebar__brand-text,
+    .sidebar__profile-text,
+    .sidebar-nav__link span {
+      display: none;
+    }
+
+    .sidebar__brand {
+      justify-content: center;
+    }
+
+    .sidebar-nav__link {
+      justify-content: center;
+      padding-left: v.$space-8;
+      padding-right: v.$space-8;
+    }
+
+    .sidebar__footer {
+      flex-direction: column;
+    }
+  }
+
+  &__collapse-toggle {
+    align-self: flex-end;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: v.$radius-sm;
+    color: var(--text-2);
+    cursor: pointer;
+    transition: color v.$duration-standard v.$ease-standard, border-color v.$duration-standard v.$ease-standard;
+
+    &:hover {
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+  }
+
+  &__brand {
+    display: flex;
+    align-items: center;
+    gap: v.$space-8;
+    width: 100%;
+  }
+
+  &__brand-name {
+    font-family: v.$font-display;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--text-1);
+  }
+
+  &__brand-tagline {
+    font-size: v.$font-size-xs;
+    color: var(--text-2);
+  }
+
+  &__profile-row {
+    display: flex;
+    align-items: center;
+    gap: v.$space-8;
+    width: 100%;
+  }
+
+  &__profile-text {
+    min-width: 0;
+    font-size: v.$font-size-sm;
+    color: var(--text-2);
+    word-break: break-all;
+  }
+
+  &__footer {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: v.$space-8;
+  }
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: v.$space-4;
+  width: 100%;
+
+  &__link {
+    display: flex;
+    align-items: center;
+    gap: v.$space-8;
+    padding: v.$space-8 v.$space-16;
+    border-radius: v.$radius-sm;
+    color: var(--text-2);
+    font-weight: 600;
+    transition: background v.$duration-standard v.$ease-standard, color v.$duration-standard v.$ease-standard;
+
+    &:hover {
+      background: var(--surface-2);
+    }
+
+    &.is-active {
+      background: var(--primary-fill);
+      color: var(--primary-on-fill);
+      box-shadow: var(--glow);
+    }
+  }
+}

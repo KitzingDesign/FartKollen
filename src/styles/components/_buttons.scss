@@ -1,0 +1,43 @@
+@use "../abstracts/variables" as v;
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid transparent;
+  border-radius: v.$radius-pill;
+  padding: v.$space-8 v.$space-24;
+  font-weight: 700;
+  font-family: v.$font-body;
+  cursor: pointer;
+  background: var(--primary-fill);
+  color: var(--primary-on-fill);
+  box-shadow: var(--glow);
+  transition: transform v.$duration-micro v.$ease-standard, filter v.$duration-standard v.$ease-standard;
+
+  &:hover {
+    filter: brightness(0.92);
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+    transform: none;
+  }
+
+  &--secondary {
+    background: transparent;
+    border-color: var(--primary-outline);
+    color: var(--primary);
+    box-shadow: none;
+
+    &:hover {
+      background: var(--primary-outline);
+      filter: none;
+    }
+  }
+}

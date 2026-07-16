@@ -1,0 +1,21 @@
+@use "variables" as v;
+
+@mixin card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: v.$radius-card;
+  padding: v.$space-24;
+  box-shadow: var(--shadow);
+}
+
+@mixin stat-number {
+  font-family: v.$font-stat;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+@mixin respond-up($breakpoint) {
+  @media (min-width: $breakpoint) {
+    @content;
+  }
+}

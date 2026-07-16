@@ -1,0 +1,103 @@
+@use "../abstracts/variables" as v;
+@use "../abstracts/mixins" as m;
+
+.world-map {
+  @include m.card;
+  position: relative;
+  margin-top: v.$space-24;
+
+  &__svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    cursor: grab;
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+
+  &__controls {
+    position: absolute;
+    top: v.$space-16;
+    right: v.$space-16;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: v.$space-4;
+  }
+
+  &__control {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: v.$radius-sm;
+    color: var(--text-2);
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: color v.$duration-standard v.$ease-standard, border-color v.$duration-standard v.$ease-standard;
+
+    &:hover {
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    &:active {
+      transform: scale(0.96);
+    }
+  }
+
+  &__country {
+    fill: var(--surface-2);
+    stroke: var(--border);
+    stroke-width: 0.5;
+    outline: none;
+    transition: fill v.$duration-standard v.$ease-standard;
+
+    &:hover {
+      fill: var(--secondary);
+      cursor: pointer;
+    }
+
+    &--conquered {
+      fill: var(--primary-fill);
+
+      &:hover {
+        fill: var(--secondary);
+      }
+    }
+  }
+
+  &__tooltip {
+    position: fixed;
+    transform: translate(-50%, -100%) translateY(-8px);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: v.$radius-sm;
+    padding: v.$space-8 v.$space-12;
+    box-shadow: var(--shadow);
+    pointer-events: none;
+    z-index: 10;
+    white-space: nowrap;
+  }
+
+  &__tooltip-name {
+    font-weight: 700;
+    color: var(--text-1);
+  }
+
+  &__tooltip-length {
+    @include m.stat-number;
+    font-size: v.$font-size-sm;
+    color: var(--primary);
+  }
+
+  &__tooltip-status {
+    font-size: v.$font-size-xs;
+    color: var(--text-2);
+  }
+}
