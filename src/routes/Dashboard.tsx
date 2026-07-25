@@ -13,6 +13,7 @@ import LevelRing from '../components/LevelRing/LevelRing'
 import DashboardLeaderboardCard from '../components/DashboardLeaderboardCard/DashboardLeaderboardCard'
 import AppOverviewCard from '../components/AppOverviewCard/AppOverviewCard'
 import NextGoalCard from '../components/NextGoalCard/NextGoalCard'
+import CountriesConqueredCard from '../components/CountriesConqueredCard/CountriesConqueredCard'
 
 function Dashboard() {
   const { connection, loading: connectionLoading } = useStravaConnection()
@@ -50,7 +51,12 @@ function Dashboard() {
         <AppOverviewCard />
       </div>
 
-      {playerState && <NextGoalCard totalDistanceM={playerState.total_distance_m} />}
+      {playerState && (
+        <div className="dashboard-goal-row">
+          <NextGoalCard />
+          <CountriesConqueredCard totalDistanceM={playerState.total_distance_m} />
+        </div>
+      )}
 
       <div className="dashboard-activity-section">
         <button

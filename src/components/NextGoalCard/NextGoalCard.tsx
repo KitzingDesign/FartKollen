@@ -1,9 +1,19 @@
 import { useState } from 'react'
-import { ChevronDown, ChevronUp } from 'lucide-react'
+import { Bike, ChevronDown, ChevronUp, Footprints } from 'lucide-react'
 import { useNextGoal } from '../../hooks/useNextGoal'
+import type { Sport } from '../../lib/gamification/xp'
 
-function NextGoalCard({ totalDistanceM }: { totalDistanceM: number }) {
-  const { topGoal, upcomingGoals, loading } = useNextGoal(totalDistanceM)
+function SportTag({ sport }: { sport: Sport }) {
+  return (
+    <span className={`next-goal-card__sport-tag next-goal-card__sport-tag--${sport}`}>
+      {sport === 'ride' ? <Bike size={12} /> : <Footprints size={12} />}
+      {sport === 'ride' ? 'Bike' : 'Run'}
+    </span>
+  )
+}
+
+function NextGoalCard() {
+  const { topGoal, upcomingGoals, loading } = useNextGoal()
   const [expanded, setExpanded] = useState(false)
 
   if (loading || !topGoal) return null
@@ -23,7 +33,10 @@ function NextGoalCard({ totalDistanceM }: { totalDistanceM: number }) {
       </div>
 
       <div className="next-goal-card__highlight">
-        <div className="next-goal-card__title">{topGoal.title}</div>
+        <div className="next-goal-card__title-row">
+          <div className="next-goal-card__title">{topGoal.title}</div>
+          <SportTag sport={topGoal.sport} />
+        </div>
         <p className="next-goal-card__description">{topGoal.description}</p>
         <div className="next-goal-card__track">
           <div className="next-goal-card__fill" style={{ width: `${pct}%` }} />
@@ -40,6 +53,7 @@ function NextGoalCard({ totalDistanceM }: { totalDistanceM: number }) {
             const goalPct = Math.min(100, Math.round(goal.progress * 100))
             return (
               <li key={goal.id} className="next-goal-card__list-item">
+                <SportTag sport={goal.sport} />
                 <span className="next-goal-card__list-title">{goal.title}</span>
                 <div className="next-goal-card__track next-goal-card__track--compact">
                   <div className="next-goal-card__fill" style={{ width: `${goalPct}%` }} />

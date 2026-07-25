@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Bike, Footprints } from 'lucide-react'
 import { supabase } from '../../lib/supabaseClient'
-import { useSportView } from '../../hooks/useSportView'
 import type { Sport } from '../../lib/gamification/xp'
 
 type Activity = {
@@ -24,7 +23,6 @@ function formatPace(secPerKm: number | null) {
 function ActivityList({ refreshKey }: { refreshKey: number }) {
   const [activities, setActivities] = useState<Activity[]>([])
   const [loading, setLoading] = useState(true)
-  const { sportView } = useSportView()
 
   useEffect(() => {
     let cancelled = false
@@ -51,30 +49,24 @@ function ActivityList({ refreshKey }: { refreshKey: number }) {
   if (loading) return <p>Loading activities...</p>
   if (activities.length === 0) return <p>No activities synced yet. Hit "Sync now" to pull in your recent runs.</p>
 
-  const visible = activities.filter((a) => a.sport === sportView)
-
   return (
     <div>
-      {visible.length === 0 ? (
-        <p>No activities in this filter yet.</p>
-      ) : (
-        <ul className="activity-list">
-          {visible.map((a) => (
-            <li key={a.id} className="activity-list__item">
-              <span className="activity-list__icon">
-                {a.sport === 'ride' ? <Bike size={16} /> : <Footprints size={16} />}
-              </span>
-              <div className="activity-list__body">
-                <div className="activity-list__name">{a.name}</div>
-                <div className="activity-list__meta">
-                  {new Date(a.start_date).toLocaleDateString()} &middot; {(a.distance_m / 1000).toFixed(2)} km
-                  &middot; {formatPace(a.avg_pace_s_per_km)}
-                </div>
+      <ul className="activity-list">
+        {activities.map((a) => (
+          <li key={a.id} className="activity-list__item">
+            <span className="activity-list__icon">
+              {a.sport === 'ride' ? <Bike size={16} /> : <Footprints size={16} />}
+            </span>
+            <div className="activity-list__body">
+              <div className="activity-list__name">{a.name}</div>
+              <div className="activity-list__meta">
+                {new Date(a.start_date).toLocaleDateString()} &middot; {(a.distance_m / 1000).toFixed(2)} km &middot;{' '}
+                {formatPace(a.avg_pace_s_per_km)}
               </div>
-            </li>
-          ))}
-        </ul>
-      )}
+            </div>
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }

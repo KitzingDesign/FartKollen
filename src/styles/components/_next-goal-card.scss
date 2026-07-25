@@ -3,7 +3,6 @@
 
 .next-goal-card {
   @include m.card;
-  margin-top: v.$space-24;
 
   &__header {
     display: flex;
@@ -40,10 +39,34 @@
     padding: v.$space-16;
   }
 
+  &__title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: v.$space-8;
+  }
+
   &__title {
     font-size: v.$font-size-lg;
     font-weight: 700;
     color: var(--text-1);
+  }
+
+  &__sport-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: v.$space-4;
+    flex-shrink: 0;
+    padding: v.$space-4 v.$space-8;
+    border-radius: v.$radius-pill;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-2);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
   }
 
   &__description {
@@ -96,10 +119,22 @@
     .next-goal-card__track {
       flex: 1;
     }
+
+    .next-goal-card__sport-tag {
+      flex-shrink: 0;
+    }
+
+    @media (max-width: v.$breakpoint-sm) {
+      gap: v.$space-8;
+
+      .next-goal-card__sport-tag span {
+        display: none;
+      }
+    }
   }
 
   &__list-title {
-    width: 140px;
+    width: 110px;
     flex-shrink: 0;
     font-size: v.$font-size-sm;
     font-weight: 600;
@@ -107,6 +142,10 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+
+    @media (max-width: v.$breakpoint-sm) {
+      width: 72px;
+    }
   }
 
   &__list-pct {
