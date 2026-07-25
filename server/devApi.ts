@@ -8,6 +8,7 @@ import cronDailySync from '../api/cron/daily-sync'
 import friendsRequest from '../api/friends/request'
 import friendsRespond from '../api/friends/respond'
 import friendsRemove from '../api/friends/remove'
+import leaderboardBySport from '../api/leaderboard/by-sport'
 
 // Dev-only host for the Vercel-style handlers in api/. Vercel deploys those
 // files as serverless functions directly; this Express server exists purely
@@ -27,6 +28,7 @@ mount('/api/cron/daily-sync', cronDailySync)
 mount('/api/friends/request', friendsRequest)
 mount('/api/friends/respond', friendsRespond)
 mount('/api/friends/remove', friendsRemove)
+mount('/api/leaderboard/by-sport', leaderboardBySport)
 
 const port = 3001
 app.listen(port, () => {

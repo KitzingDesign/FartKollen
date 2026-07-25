@@ -48,6 +48,18 @@
   }
 }
 
+.dashboard-goal-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  align-items: stretch;
+  gap: v.$space-16;
+  margin-top: v.$space-24;
+
+  @media (max-width: v.$breakpoint-md) {
+    grid-template-columns: 1fr;
+  }
+}
+
 .dashboard-leaderboard-card {
   @include m.card;
 
@@ -68,6 +80,38 @@
     color: var(--text-2);
   }
 
+}
+
+.leaderboard-section {
+  margin-top: v.$space-24;
+
+  &__title {
+    font-family: v.$font-display;
+    font-size: v.$font-size-lg;
+    margin: 0 0 v.$space-16;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: v.$space-8;
+    margin-bottom: v.$space-16;
+
+    .leaderboard-section__title {
+      margin-bottom: 0;
+    }
+  }
+
+  &--secondary &__title {
+    font-size: v.$font-size-base;
+    color: var(--text-2);
+  }
+
+  &--secondary .leaderboard-tabs--compact {
+    margin-bottom: 0;
+  }
 }
 
 .leaderboard-table {
@@ -119,11 +163,18 @@
 
   &__name {
     flex: 1;
+    min-width: 0;
     font-weight: 600;
     color: var(--text-1);
     display: flex;
     align-items: center;
     gap: v.$space-8;
+  }
+
+  &__name-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   &__you {
@@ -146,6 +197,12 @@
     font-size: v.$font-size-xs;
     font-weight: 600;
     color: var(--secondary);
+
+    // Dropped first on narrow screens — the name needs the room more, and
+    // XP alone is still enough to rank by.
+    @media (max-width: v.$breakpoint-sm) {
+      display: none;
+    }
   }
 
   &__xp {
@@ -155,6 +212,10 @@
     font-size: v.$font-size-sm;
     font-weight: 700;
     color: var(--text-1);
+
+    @media (max-width: v.$breakpoint-sm) {
+      width: auto;
+    }
   }
 
   &__remove {

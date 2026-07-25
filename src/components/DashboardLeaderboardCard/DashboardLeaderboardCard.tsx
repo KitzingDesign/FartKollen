@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useLeaderboard } from '../../hooks/useLeaderboard'
-import LeaderboardTable from '../LeaderboardTable/LeaderboardTable'
+import LeaderboardTable, { renderXpStats, type RankedPlayerRow } from '../LeaderboardTable/LeaderboardTable'
 
 type Tab = 'global' | 'friends'
 
@@ -50,7 +50,13 @@ function DashboardLeaderboardCard() {
         </div>
       </div>
 
-      <LeaderboardTable rows={nearbyRows} currentUserId={userId} emptyMessage="No runners yet." embedded />
+      <LeaderboardTable<RankedPlayerRow>
+        rows={nearbyRows}
+        currentUserId={userId}
+        renderStats={renderXpStats}
+        emptyMessage="No runners yet."
+        embedded
+      />
     </div>
   )
 }
