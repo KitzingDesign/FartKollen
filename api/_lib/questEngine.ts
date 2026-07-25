@@ -1,6 +1,6 @@
 import { endOfISOWeek } from 'date-fns'
-import { supabaseAdmin } from './supabaseAdmin'
-import type { Sport } from '../../src/lib/gamification/xp'
+import { supabaseAdmin } from './supabaseAdmin.js'
+import type { Sport } from '../../src/lib/gamification/xp.js'
 import {
   evaluateFinisher,
   evaluateSpeedster,
@@ -13,7 +13,7 @@ import {
   type WeeklyRunsCriteria,
   type WeeklyDistanceCriteria,
   type CumulativeDistanceCriteria,
-} from '../../src/lib/gamification/quests'
+} from '../../src/lib/gamification/quests.js'
 
 type QuestDefinition = {
   id: string

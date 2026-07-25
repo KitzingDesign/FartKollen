@@ -1,4 +1,4 @@
-import { supabaseAdmin } from './supabaseAdmin'
+import { supabaseAdmin } from './supabaseAdmin.js'
 
 type StravaTokenResponse = {
   access_token: string

@@ -1,6 +1,6 @@
-import type { ApiRequest, ApiResponse } from '../_lib/types'
-import { getUserIdFromRequest } from '../_lib/auth'
-import { supabaseAdmin } from '../_lib/supabaseAdmin'
+import type { ApiRequest, ApiResponse } from '../_lib/types.js'
+import { getUserIdFromRequest } from '../_lib/auth.js'
+import { supabaseAdmin } from '../_lib/supabaseAdmin.js'
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   const userId = await getUserIdFromRequest(req)

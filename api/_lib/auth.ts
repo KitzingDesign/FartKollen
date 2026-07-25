@@ -1,5 +1,5 @@
-import type { ApiRequest } from './types'
-import { supabaseAdmin } from './supabaseAdmin'
+import type { ApiRequest } from './types.js'
+import { supabaseAdmin } from './supabaseAdmin.js'
 
 // Verifies the caller's Supabase access token and returns their user id.
 // Never trust a client-supplied user id directly — always derive it from

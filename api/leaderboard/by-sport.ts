@@ -1,7 +1,7 @@
-import type { ApiRequest, ApiResponse } from '../_lib/types'
-import { getUserIdFromRequest } from '../_lib/auth'
-import { supabaseAdmin } from '../_lib/supabaseAdmin'
-import type { Sport } from '../../src/lib/gamification/xp'
+import type { ApiRequest, ApiResponse } from '../_lib/types.js'
+import { getUserIdFromRequest } from '../_lib/auth.js'
+import { supabaseAdmin } from '../_lib/supabaseAdmin.js'
+import type { Sport } from '../../src/lib/gamification/xp.js'
 
 export type SportPlayerRow = {
   user_id: string

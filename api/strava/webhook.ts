@@ -1,8 +1,8 @@
-import type { ApiRequest, ApiResponse } from '../_lib/types'
-import { supabaseAdmin } from '../_lib/supabaseAdmin'
-import { getValidStravaToken } from '../_lib/strava'
-import { processUnprocessedActivities } from '../_lib/gamificationEngine'
-import { TRACKED_TYPES, mapStravaActivityToRow, type StravaActivity } from '../_lib/stravaActivities'
+import type { ApiRequest, ApiResponse } from '../_lib/types.js'
+import { supabaseAdmin } from '../_lib/supabaseAdmin.js'
+import { getValidStravaToken } from '../_lib/strava.js'
+import { processUnprocessedActivities } from '../_lib/gamificationEngine.js'
+import { TRACKED_TYPES, mapStravaActivityToRow, type StravaActivity } from '../_lib/stravaActivities.js'
 
 type StravaWebhookEvent = {
   object_type: string

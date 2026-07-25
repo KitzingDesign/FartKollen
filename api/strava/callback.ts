@@ -1,6 +1,6 @@
-import type { ApiRequest, ApiResponse } from '../_lib/types'
-import { verifyState } from '../_lib/stravaState'
-import { supabaseAdmin } from '../_lib/supabaseAdmin'
+import type { ApiRequest, ApiResponse } from '../_lib/types.js'
+import { verifyState } from '../_lib/stravaState.js'
+import { supabaseAdmin } from '../_lib/supabaseAdmin.js'
 
 type StravaTokenResponse = {
   access_token: string

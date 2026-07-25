@@ -1,8 +1,8 @@
 import { startOfISOWeek } from 'date-fns'
-import { supabaseAdmin } from './supabaseAdmin'
-import { computeActivityXp, effortDistanceM, streakBonusXp, levelForXp, type Sport } from '../../src/lib/gamification/xp'
-import { applyStreakForRun, type StreakState } from '../../src/lib/gamification/streaks'
-import { evaluateQuests } from './questEngine'
+import { supabaseAdmin } from './supabaseAdmin.js'
+import { computeActivityXp, effortDistanceM, streakBonusXp, levelForXp, type Sport } from '../../src/lib/gamification/xp.js'
+import { applyStreakForRun, type StreakState } from '../../src/lib/gamification/streaks.js'
+import { evaluateQuests } from './questEngine.js'
 
 // Processes every not-yet-processed activity for a user, oldest first, so
 // streak logic sees runs in the order they actually happened. Then hands

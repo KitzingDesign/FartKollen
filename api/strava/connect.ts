@@ -1,6 +1,6 @@
-import type { ApiRequest, ApiResponse } from '../_lib/types'
-import { getUserIdFromRequest } from '../_lib/auth'
-import { signState } from '../_lib/stravaState'
+import type { ApiRequest, ApiResponse } from '../_lib/types.js'
+import { getUserIdFromRequest } from '../_lib/auth.js'
+import { signState } from '../_lib/stravaState.js'
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   const userId = await getUserIdFromRequest(req)
