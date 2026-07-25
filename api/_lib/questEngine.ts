@@ -1,6 +1,6 @@
 import { endOfISOWeek } from 'date-fns'
 import { supabaseAdmin } from './supabaseAdmin'
-import { effortDistanceM, type Sport } from '../../src/lib/gamification/xp'
+import type { Sport } from '../../src/lib/gamification/xp'
 import {
   evaluateFinisher,
   evaluateSpeedster,
@@ -33,7 +33,11 @@ type ProcessedActivity = {
 }
 
 const SENTINEL_PERIOD = '1970-01-01'
-const LAST_SEEDED_DISTANCE_CLUB_KM = 10000
+// Distance Club's synthetic (beyond-seeded) tiers double from here per sport.
+// Ride's seed is 3x run's, matching the ~3x scaling used for every other
+// bike-specific threshold in this app (a ride covers more ground for
+// comparable effort/duration than a run).
+const LAST_SEEDED_DISTANCE_CLUB_KM: Record<Sport, number> = { run: 10000, ride: 30000 }
 
 // Evaluates every quest category against a batch of newly-processed
 // activities, writes the resulting xp_events + user_quests rows itself, and
@@ -41,7 +45,6 @@ const LAST_SEEDED_DISTANCE_CLUB_KM = 10000
 export async function evaluateQuests(
   userId: string,
   processedActivities: ProcessedActivity[],
-  totalDistanceM: number,
   touchedWeekStarts: Set<string>,
 ): Promise<{ xpGained: number }> {
   const { data: questDefs } = await supabaseAdmin
@@ -105,12 +108,10 @@ export async function evaluateQuests(
   // Weekly Consistency: recompute each touched week's totals fresh — there's
   // no stored "progress" to reset, it's always derived from that week's
   // activities — and award every not-yet-earned tier for that specific week.
-  const runFrequencyDefs = defs.filter(
-    (d) => d.category === 'weekly_consistency' && d.sub_category === 'Run Frequency',
-  )
-  const weeklyDistanceDefs = defs.filter(
-    (d) => d.category === 'weekly_consistency' && d.sub_category === 'Weekly Distance',
-  )
+  // Every tier here is sport-tagged (012/013), so each only ever pulls from
+  // its own sport's activities for that week — a bike-only rider can't fill
+  // the run ladder and vice versa.
+  const weeklyConsistencyDefs = defs.filter((d) => d.category === 'weekly_consistency')
 
   for (const weekStartStr of touchedWeekStarts) {
     const weekStart = new Date(weekStartStr)
@@ -123,49 +124,66 @@ export async function evaluateQuests(
       .gte('start_date', weekStart.toISOString())
       .lte('start_date', weekEnd.toISOString())
 
-    const runs = weekActivities ?? []
-    const runsCount = runs.length
-    const distanceKmThisWeek = runs.reduce((sum, r) => sum + effortDistanceM(r.distance_m, r.sport as Sport), 0) / 1000
-
-    for (const quest of runFrequencyDefs) {
-      if (evaluateWeeklyRuns(quest.criteria as WeeklyRunsCriteria, runsCount)) {
-        award(quest, weekStartStr, null)
-      }
+    const weekRuns = (weekActivities ?? []).filter((a) => a.sport === 'run')
+    const weekRides = (weekActivities ?? []).filter((a) => a.sport === 'ride')
+    const countsBySport: Record<Sport, number> = { run: weekRuns.length, ride: weekRides.length }
+    const distanceKmBySport: Record<Sport, number> = {
+      run: weekRuns.reduce((sum, r) => sum + r.distance_m, 0) / 1000,
+      ride: weekRides.reduce((sum, r) => sum + r.distance_m, 0) / 1000,
     }
 
-    for (const quest of weeklyDistanceDefs) {
-      if (evaluateWeeklyDistance(quest.criteria as WeeklyDistanceCriteria, distanceKmThisWeek)) {
+    for (const quest of weeklyConsistencyDefs) {
+      const sport = (quest.sport ?? 'run') as Sport
+      const criteria = quest.criteria as WeeklyRunsCriteria | WeeklyDistanceCriteria
+
+      if (criteria.kind === 'weekly_runs' && evaluateWeeklyRuns(criteria, countsBySport[sport])) {
+        award(quest, weekStartStr, null)
+      } else if (criteria.kind === 'weekly_distance' && evaluateWeeklyDistance(criteria, distanceKmBySport[sport])) {
         award(quest, weekStartStr, null)
       }
     }
   }
 
-  // Distance Club: seeded tiers first, then synthetic tiers beyond 10,000km.
-  const totalDistanceKm = totalDistanceM / 1000
+  // Distance Club: seeded tiers first, then synthetic tiers beyond each
+  // sport's seeded ceiling. Every tier is sport-tagged, so lifetime totals
+  // are queried fresh per sport rather than reusing the combined,
+  // effort-weighted player_state.total_distance_m.
+  const { data: allActivities } = await supabaseAdmin.from('activities').select('distance_m, sport').eq('user_id', userId)
+  const totalKmBySport: Record<Sport, number> = {
+    run: (allActivities ?? []).filter((a) => a.sport === 'run').reduce((sum, a) => sum + a.distance_m, 0) / 1000,
+    ride: (allActivities ?? []).filter((a) => a.sport === 'ride').reduce((sum, a) => sum + a.distance_m, 0) / 1000,
+  }
+
   const distanceClubDefs = defs.filter((d) => d.category === 'distance_club')
 
   for (const quest of distanceClubDefs) {
-    if (evaluateCumulativeDistance(quest.criteria as CumulativeDistanceCriteria, totalDistanceKm)) {
+    const sport = (quest.sport ?? 'run') as Sport
+    if (evaluateCumulativeDistance(quest.criteria as CumulativeDistanceCriteria, totalKmBySport[sport])) {
       award(quest, SENTINEL_PERIOD, null)
     }
   }
 
-  const syntheticTiers = syntheticDistanceClubTiersCrossed(LAST_SEEDED_DISTANCE_CLUB_KM, totalDistanceKm)
-  if (syntheticTiers.length > 0) {
-    // Synthetic tiers have no quest_definitions row (they're generated, not
-    // seeded), so they can't use the user_quests FK — dedupe against
-    // xp_events instead, since "already crossed this threshold" is
-    // trivially re-derivable from total_distance_m alone.
-    const { data: existingSyntheticEvents } = await supabaseAdmin
-      .from('xp_events')
-      .select('reason')
-      .eq('user_id', userId)
-      .like('reason', 'quest:distance_club_synthetic_%')
+  // Synthetic tiers have no quest_definitions row (they're generated, not
+  // seeded), so they can't use the user_quests FK — dedupe against xp_events
+  // instead, since "already crossed this threshold" is trivially re-derivable
+  // from lifetime distance alone. Run's reason string is left unsuffixed to
+  // match every tier already awarded under the old combined system; ride is
+  // a new format since no bike history predates this split.
+  const { data: existingSyntheticEvents } = await supabaseAdmin
+    .from('xp_events')
+    .select('reason')
+    .eq('user_id', userId)
+    .like('reason', 'quest:distance_club_synthetic_%')
 
-    const alreadyAwarded = new Set((existingSyntheticEvents ?? []).map((e) => e.reason))
+  const alreadyAwarded = new Set((existingSyntheticEvents ?? []).map((e) => e.reason))
 
-    for (const tier of syntheticTiers) {
-      const reason = `quest:distance_club_synthetic_${tier.minDistanceKm}`
+  for (const sport of ['run', 'ride'] as const) {
+    const tiers = syntheticDistanceClubTiersCrossed(LAST_SEEDED_DISTANCE_CLUB_KM[sport], totalKmBySport[sport])
+    for (const tier of tiers) {
+      const reason =
+        sport === 'run'
+          ? `quest:distance_club_synthetic_${tier.minDistanceKm}`
+          : `quest:distance_club_synthetic_ride_${tier.minDistanceKm}`
       if (alreadyAwarded.has(reason)) continue
       xpGained += tier.xpReward
       xpEventRows.push({ user_id: userId, activity_id: null, amount: tier.xpReward, reason })

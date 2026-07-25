@@ -60,7 +60,7 @@ export async function processUnprocessedActivities(userId: string): Promise<void
     await supabaseAdmin.from('xp_events').insert(xpEventRows)
   }
 
-  const { xpGained: questXp } = await evaluateQuests(userId, activities, totalDistanceM, touchedWeekStarts)
+  const { xpGained: questXp } = await evaluateQuests(userId, activities, touchedWeekStarts)
   totalXp += questXp
 
   await supabaseAdmin

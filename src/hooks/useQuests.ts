@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { startOfISOWeek } from 'date-fns'
 import { useAuth } from './useAuth'
 import { supabase } from '../lib/supabaseClient'
-import { effortDistanceM, type Sport, type SportFilter } from '../lib/gamification/xp'
+import type { Sport, SportFilter } from '../lib/gamification/xp'
 import type {
   FinisherCriteria,
   SpeedsterCriteria,
@@ -98,10 +98,13 @@ export function useQuests(refreshKey?: number, sportFilter: SportFilter = 'all')
       const activities = (allActivities ?? []).filter((a) => matchesFilter(a.sport))
       const weekActivitiesFiltered = (weekActivities ?? []).filter((a) => matchesFilter(a.sport))
 
+      // Weekly Consistency / Distance Club criteria are sport-tagged and
+      // calibrated against each sport's raw distance (not effort-adjusted —
+      // that discount exists only to keep the combined XP/world-map systems
+      // fair, which doesn't apply once run and ride are viewed separately).
       const runsThisWeek = weekActivitiesFiltered.length
-      const distanceKmThisWeek =
-        weekActivitiesFiltered.reduce((sum, a) => sum + effortDistanceM(a.distance_m, a.sport as Sport), 0) / 1000
-      const totalDistanceKm = activities.reduce((sum, a) => sum + effortDistanceM(a.distance_m, a.sport as Sport), 0) / 1000
+      const distanceKmThisWeek = weekActivitiesFiltered.reduce((sum, a) => sum + a.distance_m, 0) / 1000
+      const totalDistanceKm = activities.reduce((sum, a) => sum + a.distance_m, 0) / 1000
       // Finisher/Speedster ladders are tagged per-sport (running race
       // distances/times vs. bike-appropriate ones), so each pulls from its
       // own activity pool rather than a single shared one.
