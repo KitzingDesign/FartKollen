@@ -6,6 +6,10 @@
   border-radius: v.$radius-card;
   padding: v.$space-24;
   box-shadow: var(--shadow);
+
+  @media (max-width: v.$breakpoint-sm) {
+    padding: v.$space-16;
+  }
 }
 
 @mixin stat-number {

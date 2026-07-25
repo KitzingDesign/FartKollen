@@ -58,34 +58,42 @@ function Sidebar() {
         </div>
       )}
 
-      <div className="sidebar__sport-toggle" role="group" aria-label="Sport view">
-        <button
-          type="button"
-          className={`sidebar__sport-btn${sportView === 'run' ? ' is-active' : ''}`}
-          onClick={() => setSportView('run')}
-          aria-pressed={sportView === 'run'}
-          aria-label="Run view"
-        >
-          <Footprints size={16} />
-          <span>Run</span>
-        </button>
-        <button
-          type="button"
-          className={`sidebar__sport-btn${sportView === 'ride' ? ' is-active' : ''}`}
-          onClick={() => setSportView('ride')}
-          aria-pressed={sportView === 'ride'}
-          aria-label="Bike view"
-        >
-          <Bike size={16} />
-          <span>Bike</span>
-        </button>
-      </div>
-
       <nav className="sidebar-nav">
         <NavLink to="/" end className={navLinkClassName}>
           <LayoutDashboard size={18} />
           <span>Dashboard</span>
         </NavLink>
+        <NavLink to="/leaderboard" className={navLinkClassName}>
+          <Crown size={18} />
+          <span>Leaderboard</span>
+        </NavLink>
+
+        <div className="sidebar-nav__divider" />
+        <div className="sidebar-nav__section-label">Run / Bike view</div>
+
+        <div className="sidebar__sport-toggle" role="group" aria-label="Sport view">
+          <button
+            type="button"
+            className={`sidebar__sport-btn${sportView === 'run' ? ' is-active' : ''}`}
+            onClick={() => setSportView('run')}
+            aria-pressed={sportView === 'run'}
+            aria-label="Run view"
+          >
+            <Footprints size={16} />
+            <span>Run</span>
+          </button>
+          <button
+            type="button"
+            className={`sidebar__sport-btn${sportView === 'ride' ? ' is-active' : ''}`}
+            onClick={() => setSportView('ride')}
+            aria-pressed={sportView === 'ride'}
+            aria-label="Bike view"
+          >
+            <Bike size={16} />
+            <span>Bike</span>
+          </button>
+        </div>
+
         <NavLink to="/achievements" className={navLinkClassName}>
           <Trophy size={18} />
           <span>Achievements</span>
@@ -93,10 +101,6 @@ function Sidebar() {
         <NavLink to="/journey" className={navLinkClassName}>
           <Map size={18} />
           <span>Journey</span>
-        </NavLink>
-        <NavLink to="/leaderboard" className={navLinkClassName}>
-          <Crown size={18} />
-          <span>Leaderboard</span>
         </NavLink>
       </nav>
 

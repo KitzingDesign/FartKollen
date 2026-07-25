@@ -13,10 +13,16 @@ function SettingsMenu() {
   const triggerRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
 
+  const PANEL_WIDTH = 220
+
   function openMenu() {
     const rect = triggerRef.current?.getBoundingClientRect()
     if (rect) {
-      setCoords({ left: rect.left, bottom: window.innerHeight - rect.top + 8 })
+      // Clamp so the panel stays on-screen on narrow viewports instead of
+      // anchoring flush to the trigger's left edge and overflowing off the
+      // right side when the trigger sits near it (e.g. a mobile header).
+      const left = Math.min(rect.left, window.innerWidth - PANEL_WIDTH - 8)
+      setCoords({ left: Math.max(8, left), bottom: window.innerHeight - rect.top + 8 })
     }
     setOpen(true)
   }

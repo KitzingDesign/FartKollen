@@ -21,6 +21,9 @@
   @media (max-width: v.$breakpoint-md) {
     height: auto;
     overflow-y: visible;
+    padding: v.$space-24 v.$space-16;
+    // Clears the fixed bottom tab bar (see .sidebar-nav's mobile block).
+    padding-bottom: calc(80px + env(safe-area-inset-bottom));
   }
 }
 

@@ -100,24 +100,41 @@ function WorldMap({ totalDistanceM }: { totalDistanceM: number }) {
                 const country = lookup(geo)
                 const conquered = country ? totalDistanceKm >= country.length_km : false
 
+                function showTooltip(rect: DOMRect) {
+                  if (!country) return
+                  // Clamped so tapping a country near the left/right edge of
+                  // a narrow phone screen doesn't push the tooltip off-screen.
+                  const TOOLTIP_HALF_WIDTH = 100
+                  const x = Math.min(
+                    Math.max(rect.left + rect.width / 2, TOOLTIP_HALF_WIDTH + 8),
+                    window.innerWidth - TOOLTIP_HALF_WIDTH - 8,
+                  )
+                  setTooltip({
+                    x,
+                    y: rect.top,
+                    name: country.name,
+                    lengthKm: country.length_km,
+                    conquered,
+                    remainingKm: Math.max(0, country.length_km - totalDistanceKm),
+                  })
+                }
+
                 return (
                   <Geography
                     key={geo.rsmKey}
                     geography={geo}
                     className={`world-map__country${conquered ? ' world-map__country--conquered' : ''}`}
-                    onMouseEnter={(event) => {
-                      if (!country) return
-                      const rect = event.currentTarget.getBoundingClientRect()
-                      setTooltip({
-                        x: rect.left + rect.width / 2,
-                        y: rect.top,
-                        name: country.name,
-                        lengthKm: country.length_km,
-                        conquered,
-                        remainingKm: Math.max(0, country.length_km - totalDistanceKm),
-                      })
-                    }}
+                    onMouseEnter={(event) => showTooltip(event.currentTarget.getBoundingClientRect())}
                     onMouseLeave={() => setTooltip(null)}
+                    onClick={(event) => {
+                      // Hover never fires on touch devices — tap to show,
+                      // tap the same country again to dismiss.
+                      if (tooltip?.name === country?.name) {
+                        setTooltip(null)
+                      } else {
+                        showTooltip(event.currentTarget.getBoundingClientRect())
+                      }
+                    }}
                   />
                 )
               })

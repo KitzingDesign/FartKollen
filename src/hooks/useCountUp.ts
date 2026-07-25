@@ -5,10 +5,14 @@ import { useEffect, useRef, useState } from 'react'
 // having numbers just snap to their new value.
 export function useCountUp(target: number, durationMs = 800): number {
   const [value, setValue] = useState(target)
-  const fromRef = useRef(target)
+  // Tracks the currently-displayed number at all times (updated every tick),
+  // not just on natural completion — otherwise interrupting an in-flight
+  // animation with a new target (e.g. switching sport mid-count) restarts
+  // from a stale baseline and can leave the display stuck between values.
+  const valueRef = useRef(target)
 
   useEffect(() => {
-    const from = fromRef.current
+    const from = valueRef.current
     if (from === target) return
 
     let frame: number
@@ -18,12 +22,12 @@ export function useCountUp(target: number, durationMs = 800): number {
       const elapsed = now - start
       const progress = Math.min(1, elapsed / durationMs)
       const eased = 1 - (1 - progress) ** 3
-      setValue(Math.round(from + (target - from) * eased))
+      const next = Math.round(from + (target - from) * eased)
+      valueRef.current = next
+      setValue(next)
 
       if (progress < 1) {
         frame = requestAnimationFrame(tick)
-      } else {
-        fromRef.current = target
       }
     }
 

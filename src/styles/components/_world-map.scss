@@ -64,7 +64,12 @@
     }
 
     &--conquered {
-      fill: var(--primary-fill);
+      // --primary-fill is the same bright lime in both themes (works well
+      // against the dark map background), but reads as washed-out/low
+      // contrast against the light theme's white map. --primary is the same
+      // brand hue at a readable mid-tone in light mode, and is identical to
+      // --primary-fill in dark mode — so this only changes light mode.
+      fill: var(--primary);
 
       &:hover {
         fill: var(--secondary);
@@ -82,7 +87,7 @@
     box-shadow: var(--shadow);
     pointer-events: none;
     z-index: 10;
-    white-space: nowrap;
+    max-width: min(200px, calc(100vw - 16px));
   }
 
   &__tooltip-name {
