@@ -9,6 +9,7 @@ import type {
   WeeklyRunsCriteria,
   WeeklyDistanceCriteria,
   CumulativeDistanceCriteria,
+  QuestCriteria,
 } from '../lib/gamification/quests'
 
 type QuestDefRow = {
@@ -171,12 +172,15 @@ export function useQuests(refreshKey?: number, sportFilter: SportFilter = 'all')
         if (nextDef) {
           let progress = 0
           let progressLabel = ''
+          // Run and ride ladders have different sub-category names but share
+          // criteria kinds, so branch on the kind.
+          const criteriaKind = (nextDef.criteria as QuestCriteria).kind
 
-          if (nextDef.category === 'weekly_consistency' && nextDef.sub_category === 'Run Frequency') {
+          if (nextDef.category === 'weekly_consistency' && criteriaKind === 'weekly_runs') {
             const criteria = nextDef.criteria as WeeklyRunsCriteria
             progress = criteria.minRuns > 0 ? runsThisWeek / criteria.minRuns : 0
-            progressLabel = `${runsThisWeek} / ${criteria.minRuns} runs this week`
-          } else if (nextDef.category === 'weekly_consistency' && nextDef.sub_category === 'Weekly Distance') {
+            progressLabel = `${runsThisWeek} / ${criteria.minRuns} ${nextDef.sport === 'ride' ? 'rides' : 'runs'} this week`
+          } else if (nextDef.category === 'weekly_consistency' && criteriaKind === 'weekly_distance') {
             const criteria = nextDef.criteria as WeeklyDistanceCriteria
             progress = criteria.minDistanceKm > 0 ? distanceKmThisWeek / criteria.minDistanceKm : 0
             progressLabel = `${distanceKmThisWeek.toFixed(1)} / ${criteria.minDistanceKm} km this week`
