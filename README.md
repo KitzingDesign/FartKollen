@@ -1,3 +1,18 @@
+# Fartkontroll
+
+## Demo mode
+
+```bash
+npm install
+npm run demo
+```
+
+Opens the app at http://localhost:5190, already signed in, with made-up data.
+Needs no `.env.local`, Supabase or Strava. The fake data and client live in
+`demo/` and are never part of `npm run dev` or the production build.
+
+---
+
 # React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
